@@ -1,5 +1,6 @@
 import { DINOSAURS, ERAS, CONTINENTS, FOOD_ITEMS } from './data.js';
 import { UI_TEXT, t } from './i18n.js';
+import { createSim5dController } from './sim5d.js';
 
 const COMPARE_STORAGE_KEY = 'mesozoic_archive_compare_ids_v1';
 const LANG_STORAGE_KEY = 'mesozoic_archive_lang_v1';
@@ -32,9 +33,20 @@ const state = {
   feedStats: loadFeedStats(),
   lastFedFoodIcon: '',
   feedHovering: false,
+  // 5D Simulator state
+  sim5dCategory: 'all',
+  sim5dSpeciesId: 'tyrannosaurus',
+  sim5dHudCollapsed: false,
+  sim5dAction: 'idle',
+  sim5dTime: 'noon',
+  sim5dWeather: 'clear',
+  sim5dLayer: 'skin',
+  sim5dHumanScale: false,
+  sim5dSound: true,
 };
 
 let feedResetTimer = null;
+let sim5dController = null;
 
 window.fitPlateImage = function fitPlateImage(img, forceContain) {
   const frame = img?.parentElement;
@@ -268,12 +280,20 @@ function applyLanguage() {
     }
   });
 
+  document.querySelectorAll('#sim5d-cat-tabs .sim5d-chip').forEach((btn) => {
+    const cat = btn.getAttribute('data-sim5d-cat');
+    if (cat && counts[cat] !== undefined) {
+      btn.textContent = `${getCategoryLabel(cat)} (${counts[cat]})`;
+    }
+  });
+
   // Re-render current active views
   renderCatalog();
   if (state.route === 'feeding') renderFeedingView();
   if (state.route === 'timeline') renderTimelineView();
   if (state.route === 'atlas') renderAtlasView();
   if (state.route === 'compare') renderCompareView();
+  if (state.route === 'sim5d') renderSim5dUI();
   if (state.activeSpecimenId) openSpecimenModal(state.activeSpecimenId, false);
 }
 
@@ -445,6 +465,13 @@ function renderCatalog() {
                   data-open-specimen="${escapeHtml(dino.id)}"
                 >
                   ${escapeHtml(t(state.lang, 'btnViewDetail'))}
+                </button>
+                <button
+                  type="button"
+                  class="card-compare-toggle"
+                  data-sim5d-specimen="${escapeHtml(dino.id)}"
+                >
+                  ${escapeHtml(t(state.lang, 'btnSim5dThis'))}
                 </button>
                 <button
                   type="button"
@@ -1614,13 +1641,115 @@ function closeSpecimenModal() {
   history.replaceState(null, '', `#${state.route}`);
 }
 
+function ensureSim5dController() {
+  if (!sim5dController) {
+    const host = document.getElementById('sim5d-canvas-host');
+    if (!host) return null;
+    sim5dController = createSim5dController(host, {
+      onSpeciesSync: () => renderSim5dHudOnly(),
+    });
+  }
+  return sim5dController;
+}
+
+function renderSim5dHudOnly() {
+  const dino = DINOSAURS.find((d) => d.id === state.sim5dSpeciesId) || DINOSAURS[0];
+  if (!dino) return;
+  const titleEl = document.getElementById('sim5d-species-title');
+  const subEl = document.getElementById('sim5d-species-sub');
+  const metricsEl = document.getElementById('sim5d-species-metrics');
+  if (titleEl) titleEl.textContent = pick(dino.names);
+  if (subEl) subEl.textContent = `${dino.nameEn} · ${getCategoryLabel(dino.habitatCategory)} · ${pick(dino.eraLabels)}`;
+  if (metricsEl) {
+    const humanNote = state.sim5dHumanScale ? `<span>${escapeHtml(t(state.lang, 'sim5dHumanBadge'))}</span>` : '';
+    metricsEl.innerHTML = `
+      <span>${escapeHtml(t(state.lang, 'lengthLabel'))}: ${dino.lengthM.toFixed(1)} ${escapeHtml(t(state.lang, 'meterUnit'))}</span>
+      <span>${escapeHtml(t(state.lang, 'heightLabel'))}: ${dino.heightM.toFixed(1)} ${escapeHtml(t(state.lang, 'meterUnit'))}</span>
+      <span>${escapeHtml(t(state.lang, 'weightLabel'))}: ${escapeHtml(formatWeight(dino.weightKg))}</span>
+      ${humanNote}
+    `;
+  }
+}
+
+function renderSim5dUI() {
+  const selectEl = document.getElementById('sim5d-species-select');
+  const list =
+    state.sim5dCategory === 'all'
+      ? DINOSAURS
+      : DINOSAURS.filter((d) => d.habitatCategory === state.sim5dCategory);
+
+  if (!list.some((d) => d.id === state.sim5dSpeciesId) && list.length > 0) {
+    state.sim5dSpeciesId = list[0].id;
+  }
+
+  if (selectEl) {
+    selectEl.innerHTML = list
+      .map((d) => `<option value="${escapeHtml(d.id)}" ${d.id === state.sim5dSpeciesId ? 'selected' : ''}>${escapeHtml(pick(d.names))} · ${escapeHtml(getCategoryLabel(d.habitatCategory))}</option>`)
+      .join('');
+  }
+
+  document.querySelectorAll('#sim5d-cat-tabs .sim5d-chip').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-sim5d-cat') === state.sim5dCategory);
+  });
+
+  document.querySelectorAll('[data-sim5d-action]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-sim5d-action') === state.sim5dAction);
+  });
+  document.querySelectorAll('[data-sim5d-time]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-sim5d-time') === state.sim5dTime);
+  });
+  document.querySelectorAll('[data-sim5d-weather]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-sim5d-weather') === state.sim5dWeather);
+  });
+
+  document.getElementById('btn-sim5d-skin')?.classList.toggle('is-active', state.sim5dLayer === 'skin');
+  document.getElementById('btn-sim5d-xray')?.classList.toggle('is-active', state.sim5dLayer === 'xray');
+
+  const humanBtn = document.getElementById('btn-sim5d-human');
+  if (humanBtn) {
+    humanBtn.classList.toggle('is-active', state.sim5dHumanScale);
+    humanBtn.setAttribute('aria-pressed', String(state.sim5dHumanScale));
+  }
+
+  const soundBtn = document.getElementById('btn-sim5d-sound');
+  if (soundBtn) {
+    soundBtn.classList.toggle('is-active', state.sim5dSound);
+    soundBtn.setAttribute('aria-pressed', String(state.sim5dSound));
+    soundBtn.textContent = state.sim5dSound ? t(state.lang, 'sim5dSoundOn') : t(state.lang, 'sim5dSoundOff');
+  }
+
+  const dock = document.getElementById('sim5d-dock');
+  const toggleBtn = document.getElementById('btn-sim5d-toggle-hud');
+  const toggleLabel = document.getElementById('sim5d-toggle-label');
+  if (dock && toggleBtn && toggleLabel) {
+    dock.classList.toggle('is-collapsed', state.sim5dHudCollapsed);
+    toggleBtn.setAttribute('aria-expanded', String(!state.sim5dHudCollapsed));
+    toggleLabel.textContent = state.sim5dHudCollapsed ? t(state.lang, 'sim5dShowHud') : t(state.lang, 'sim5dHideHud');
+  }
+
+  renderSim5dHudOnly();
+}
+
+function renderSim5dView() {
+  renderSim5dUI();
+  const dino = DINOSAURS.find((d) => d.id === state.sim5dSpeciesId) || DINOSAURS[0];
+  const ctrl = ensureSim5dController();
+  if (ctrl && dino) {
+    ctrl.start(dino);
+  }
+}
+
 /* ============================================================================
    SPA Routing & Event Delegation
    ============================================================================ */
 function switchRoute(routeName, updateHash = true) {
-  const validRoutes = ['catalog', 'feeding', 'timeline', 'atlas', 'compare'];
+  const validRoutes = ['catalog', 'sim5d', 'feeding', 'timeline', 'atlas', 'compare'];
   const targetRoute = validRoutes.includes(routeName) ? routeName : 'catalog';
   state.route = targetRoute;
+
+  if (targetRoute !== 'sim5d' && sim5dController) {
+    sim5dController.pause();
+  }
 
   document.querySelectorAll('.spa-view').forEach((section) => {
     const isTarget = section.id === `view-${targetRoute}`;
@@ -1637,6 +1766,7 @@ function switchRoute(routeName, updateHash = true) {
   }
 
   if (targetRoute === 'catalog') renderCatalog();
+  if (targetRoute === 'sim5d') renderSim5dView();
   if (targetRoute === 'feeding') renderFeedingView();
   if (targetRoute === 'timeline') renderTimelineView();
   if (targetRoute === 'atlas') renderAtlasView();
@@ -1664,7 +1794,7 @@ function handleHashChange() {
     return;
   }
 
-  if (['catalog', 'feeding', 'timeline', 'atlas', 'compare'].includes(hash)) {
+  if (['catalog', 'sim5d', 'feeding', 'timeline', 'atlas', 'compare'].includes(hash)) {
     closeSpecimenModal();
     switchRoute(hash, false);
   } else {
@@ -1739,6 +1869,20 @@ function bindEvents() {
         event.preventDefault();
         closeSpecimenModal();
         switchRoute(targetRoute, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    // Direct jump to 5D Simulator for a specific dinosaur
+    const sim5dSpecBtn = event.target.closest('[data-sim5d-specimen]');
+    if (sim5dSpecBtn) {
+      const id = sim5dSpecBtn.getAttribute('data-sim5d-specimen');
+      if (id && DINOSAURS.some((d) => d.id === id)) {
+        state.sim5dCategory = 'all';
+        state.sim5dSpeciesId = id;
+        closeSpecimenModal();
+        switchRoute('sim5d', true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       return;
@@ -1849,6 +1993,14 @@ function bindEvents() {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeSpecimenModal();
+    if (
+      (event.key === 'h' || event.key === 'H') &&
+      state.route === 'sim5d' &&
+      !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')
+    ) {
+      state.sim5dHudCollapsed = !state.sim5dHudCollapsed;
+      renderSim5dUI();
+    }
     if (event.key === 'Enter' || event.key === ' ') {
       const atlasTarget = event.target.closest('[data-atlas-continent]');
       if (atlasTarget && atlasTarget.tagName.toLowerCase() === 'g') {
@@ -2016,6 +2168,16 @@ function bindEvents() {
     if (state.activeSpecimenId) toggleCompareSpecimen(state.activeSpecimenId);
   });
 
+  document.getElementById('modal-sim5d-btn')?.addEventListener('click', () => {
+    if (state.activeSpecimenId) {
+      state.sim5dCategory = 'all';
+      state.sim5dSpeciesId = state.activeSpecimenId;
+      closeSpecimenModal();
+      switchRoute('sim5d', true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
   document.getElementById('modal-feed-btn')?.addEventListener('click', () => {
     if (state.activeSpecimenId) {
       state.feedCategory = 'all';
@@ -2028,6 +2190,86 @@ function bindEvents() {
       switchRoute('feeding', true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+  });
+
+  // 5D Simulator Bottom Dock Controls
+  document.getElementById('btn-sim5d-toggle-hud')?.addEventListener('click', () => {
+    state.sim5dHudCollapsed = !state.sim5dHudCollapsed;
+    renderSim5dUI();
+  });
+
+  document.getElementById('sim5d-cat-tabs')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sim5d-cat]');
+    if (!btn) return;
+    state.sim5dCategory = btn.getAttribute('data-sim5d-cat') || 'all';
+    renderSim5dView();
+  });
+
+  document.getElementById('sim5d-species-select')?.addEventListener('change', (e) => {
+    state.sim5dSpeciesId = e.target.value;
+    renderSim5dView();
+  });
+
+  document.getElementById('sim5d-dock')?.addEventListener('click', (e) => {
+    const actionBtn = e.target.closest('[data-sim5d-action]');
+    if (actionBtn) {
+      const act = actionBtn.getAttribute('data-sim5d-action') || 'idle';
+      state.sim5dAction = act;
+      ensureSim5dController()?.setActionMode(act);
+      renderSim5dUI();
+      return;
+    }
+
+    const timeBtn = e.target.closest('[data-sim5d-time]');
+    if (timeBtn) {
+      const tm = timeBtn.getAttribute('data-sim5d-time') || 'noon';
+      state.sim5dTime = tm;
+      ensureSim5dController()?.setTimeMode(tm);
+      renderSim5dUI();
+      return;
+    }
+
+    const weatherBtn = e.target.closest('[data-sim5d-weather]');
+    if (weatherBtn) {
+      const wt = weatherBtn.getAttribute('data-sim5d-weather') || 'clear';
+      state.sim5dWeather = wt;
+      ensureSim5dController()?.setWeatherMode(wt);
+      renderSim5dUI();
+      return;
+    }
+
+    const layerBtn = e.target.closest('[data-sim5d-layer]');
+    if (layerBtn) {
+      const ly = layerBtn.getAttribute('data-sim5d-layer') || 'skin';
+      state.sim5dLayer = ly;
+      ensureSim5dController()?.setLayerMode(ly);
+      renderSim5dUI();
+      return;
+    }
+
+    const camBtn = e.target.closest('[data-sim5d-cam]');
+    if (camBtn) {
+      const cm = camBtn.getAttribute('data-sim5d-cam') || 'hero';
+      document.querySelectorAll('[data-sim5d-cam]').forEach((b) => b.classList.toggle('is-active', b === camBtn));
+      ensureSim5dController()?.setCameraPreset(cm);
+      return;
+    }
+  });
+
+  document.getElementById('btn-sim5d-human')?.addEventListener('click', () => {
+    state.sim5dHumanScale = !state.sim5dHumanScale;
+    ensureSim5dController()?.setShowHuman(state.sim5dHumanScale);
+    renderSim5dUI();
+  });
+
+  document.getElementById('btn-sim5d-sound')?.addEventListener('click', () => {
+    state.sim5dSound = !state.sim5dSound;
+    ensureSim5dController()?.setSoundEnabled(state.sim5dSound);
+    renderSim5dUI();
+  });
+
+  document.getElementById('btn-sim5d-detail')?.addEventListener('click', () => {
+    if (state.sim5dSpeciesId) openSpecimenModal(state.sim5dSpeciesId, true);
   });
 
   window.addEventListener('hashchange', handleHashChange);

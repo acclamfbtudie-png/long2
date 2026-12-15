@@ -21,6 +21,14 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -33,6 +41,7 @@
 
         <nav class="main-nav" aria-label="Primary Navigation">
           <a href="#catalog" class="nav-link is-active" data-route="catalog" data-i18n="navCatalog">物種目錄</a>
+          <a href="#sim5d" class="nav-link" data-route="sim5d" data-i18n="navSim5d">5D 動態模擬</a>
           <a href="#feeding" class="nav-link" data-route="feeding" data-i18n="navFeeding">恐龍餵食樂園</a>
           <a href="#timeline" class="nav-link" data-route="timeline" data-i18n="navTimeline">地質時間軸</a>
           <a href="#atlas" class="nav-link" data-route="atlas" data-i18n="navAtlas">全球產地</a>
@@ -61,6 +70,7 @@
       <div id="mobile-nav-drawer" class="mobile-nav-drawer" hidden>
         <nav class="mobile-nav-list" aria-label="Mobile Navigation">
           <a href="#catalog" class="mobile-nav-link" data-route="catalog" data-i18n="navCatalog">物種目錄</a>
+          <a href="#sim5d" class="mobile-nav-link" data-route="sim5d" data-i18n="navSim5d">5D 動態模擬</a>
           <a href="#feeding" class="mobile-nav-link" data-route="feeding" data-i18n="navFeeding">恐龍餵食樂園</a>
           <a href="#timeline" class="mobile-nav-link" data-route="timeline" data-i18n="navTimeline">地質時間軸</a>
           <a href="#atlas" class="mobile-nav-link" data-route="atlas" data-i18n="navAtlas">全球產地</a>
@@ -104,6 +114,7 @@
               </p>
               <div class="hero-cta-row">
                 <a href="#catalog-controls" class="btn-primary" data-i18n="heroCtaBrowse">瀏覽全館物種</a>
+                <a href="#sim5d" class="btn-secondary" data-route="sim5d" data-i18n="heroCtaSim5d">開啟 5D 模擬空間</a>
                 <a href="#feeding" class="btn-secondary" data-route="feeding" data-i18n="heroCtaFeeding">前往恐龍餵食樂園</a>
               </div>
             </div>
@@ -289,6 +300,99 @@
         </div>
       </section>
 
+      <!-- 視圖：恐龍 5D 動態與多感官環境模擬空間 -->
+      <section id="view-sim5d" class="spa-view sim5d-spa-view" aria-labelledby="sim5d-species-title" hidden>
+        <div id="sim5d-stage-shell" class="sim5d-stage-shell">
+          <!-- Isolated WebGL Mount Container -->
+          <div id="sim5d-canvas-host" class="sim5d-canvas-host"></div>
+
+          <!-- Top-Left Minimal Museum Spec Badge -->
+          <div id="sim5d-hud-badge" class="sim5d-hud-badge">
+            <div class="sim5d-kicker" data-i18n="sim5dKicker">5D MULTI-SENSORY MESOZOIC SIMULATION</div>
+            <h1 id="sim5d-species-title" class="sim5d-species-title">Tyrannosaurus rex</h1>
+            <p id="sim5d-species-sub" class="sim5d-species-sub"></p>
+            <div id="sim5d-species-metrics" class="sim5d-species-metrics tabular-nums"></div>
+            <div class="sim5d-orbit-hint" data-i18n="sim5dHint">拖曳旋轉視角 · 滾輪縮放 · 快捷鍵 H 收合面板</div>
+          </div>
+
+          <!-- Bottom Collapsible Control Dock -->
+          <div id="sim5d-dock" class="sim5d-dock">
+            <button
+              type="button"
+              id="btn-sim5d-toggle-hud"
+              class="sim5d-dock-toggle"
+              aria-expanded="true"
+            >
+              <span id="sim5d-toggle-label" data-i18n="sim5dHideHud">收合控制面板</span>
+            </button>
+
+            <div class="sim5d-dock-body">
+              <div class="sim5d-dock-row sim5d-dock-top-row">
+                <div class="sim5d-control-cluster">
+                  <div class="sim5d-mini-tabs" id="sim5d-cat-tabs" role="tablist">
+                    <button type="button" class="sim5d-chip is-active" data-sim5d-cat="all" data-i18n="catAll">全部物種</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cat="carnivore" data-i18n="catCarnivore">肉食性</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cat="herbivore" data-i18n="catHerbivore">植食性</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cat="aquatic" data-i18n="catAquatic">水棲類</button>
+                  </div>
+                  <select id="sim5d-species-select" class="sim5d-select" aria-label="Select 5D Species"></select>
+                </div>
+
+                <div class="sim5d-control-cluster">
+                  <button type="button" class="sim5d-chip is-active" id="btn-sim5d-skin" data-sim5d-layer="skin" data-i18n="sim5dLayerSkin">生態皮膚</button>
+                  <button type="button" class="sim5d-chip" id="btn-sim5d-xray" data-sim5d-layer="xray" data-i18n="sim5dLayerXray">X 光骨骼透視</button>
+                  <button type="button" class="sim5d-chip" id="btn-sim5d-human" aria-pressed="false" data-i18n="sim5dHumanScale">1.75m 人類比例尺</button>
+                  <button type="button" class="sim5d-chip is-active" id="btn-sim5d-sound" aria-pressed="true" data-i18n="sim5dSoundOn">5D 音效：開</button>
+                  <button type="button" class="sim5d-chip" id="btn-sim5d-detail" data-i18n="btnViewDetail">查閱標本檔案</button>
+                </div>
+              </div>
+
+              <div class="sim5d-dock-row sim5d-dock-controls-grid">
+                <div class="sim5d-dock-group">
+                  <span class="sim5d-group-label" data-i18n="sim5dActionLabel">4D 動態行為</span>
+                  <div class="sim5d-btn-strip">
+                    <button type="button" class="sim5d-chip is-active" data-sim5d-action="idle" data-i18n="sim5dActionIdle">呼吸待機</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-action="walk" data-i18n="sim5dActionWalk">行走 / 游動</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-action="roar" data-i18n="sim5dActionRoar">張口咆哮</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-action="charge" data-i18n="sim5dActionCharge">奔襲衝刺</button>
+                  </div>
+                </div>
+
+                <div class="sim5d-dock-group">
+                  <span class="sim5d-group-label" data-i18n="sim5dTimeLabel">4D 時空光影</span>
+                  <div class="sim5d-btn-strip">
+                    <button type="button" class="sim5d-chip" data-sim5d-time="dawn" data-i18n="sim5dTimeDawn">黎明</button>
+                    <button type="button" class="sim5d-chip is-active" data-sim5d-time="noon" data-i18n="sim5dTimeNoon">白晝</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-time="dusk" data-i18n="sim5dTimeDusk">火山黃昏</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-time="night" data-i18n="sim5dTimeNight">史前星夜</button>
+                  </div>
+                </div>
+
+                <div class="sim5d-dock-group">
+                  <span class="sim5d-group-label" data-i18n="sim5dWeatherLabel">5D 環境氣候</span>
+                  <div class="sim5d-btn-strip">
+                    <button type="button" class="sim5d-chip is-active" data-sim5d-weather="clear" data-i18n="sim5dWeatherClear">晴朗</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-weather="ash" data-i18n="sim5dWeatherAsh">火山灰</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-weather="rain" data-i18n="sim5dWeatherRain">暴雨</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-weather="spores" data-i18n="sim5dWeatherSpores">螢光孢子</button>
+                  </div>
+                </div>
+
+                <div class="sim5d-dock-group">
+                  <span class="sim5d-group-label" data-i18n="sim5dCamLabel">鏡頭視角</span>
+                  <div class="sim5d-btn-strip">
+                    <button type="button" class="sim5d-chip is-active" data-sim5d-cam="hero" data-i18n="sim5dCamHero">全景 3/4</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cam="side" data-i18n="sim5dCamSide">側面</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cam="head" data-i18n="sim5dCamHead">頭顱</button>
+                    <button type="button" class="sim5d-chip" data-sim5d-cam="top" data-i18n="sim5dCamTop">俯視</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- 視圖二：恐龍互動餵食樂園 -->
       <section id="view-feeding" class="spa-view" aria-labelledby="feeding-heading" hidden>
         <div class="container page-header-band">
@@ -418,6 +522,7 @@
         <div class="modal-topbar">
           <span id="modal-accession-no" class="accession-code"></span>
           <div class="modal-topbar-actions">
+            <button type="button" id="modal-sim5d-btn" class="btn-secondary" data-i18n="btnSim5dThis">5D 模擬</button>
             <button type="button" id="modal-feed-btn" class="btn-secondary" data-i18n="btnFeedThis">去餵食牠</button>
             <button type="button" id="modal-compare-btn" class="btn-secondary"></button>
             <button type="button" id="modal-close-btn" class="btn-close-modal" data-i18n="modalClose">
@@ -440,6 +545,7 @@
         </div>
         <div class="footer-links-col">
           <a href="#catalog" data-route="catalog" data-i18n="navCatalog">物種目錄</a>
+          <a href="#sim5d" data-route="sim5d" data-i18n="navSim5d">5D 動態模擬</a>
           <a href="#feeding" data-route="feeding" data-i18n="navFeeding">恐龍餵食樂園</a>
           <a href="#timeline" data-route="timeline" data-i18n="navTimeline">地質時間軸</a>
           <a href="#atlas" data-route="atlas" data-i18n="navAtlas">全球產地</a>
