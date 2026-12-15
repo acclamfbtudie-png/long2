@@ -1,31 +1,16 @@
-# 中生代恐龍物種典藏資料庫（純靜態 HTML + CSS + JavaScript）
+# 中生代恐龍物種典藏資料庫 / Kho Dữ Liệu Khủng Long / Dinosaur Archive
 
-收錄全球七大洲、橫跨三疊紀至白堊紀共 26 種代表性恐龍物種之繁體中文靜態單頁式網頁（SPA）資料庫。本專案完全採用純 HTML5、CSS3 與原生 JavaScript（ES Modules）撰寫，**不使用 TypeScript 或任何前端建置框架**，可直接透過 GitHub Pages 部署。
+純 HTML5 + CSS3 + 原生 JavaScript（無 TypeScript、無建置依賴）打造的多語系靜態單頁式網頁（SPA），支援 **繁體中文 · Tiếng Việt · English** 即時切換。
 
-## 專案資料夾結構
+## 主要功能與資料夾結構
 
-```text
-.
-├── index.html               # 單頁式應用程式主入口（純 HTML）
-├── css/
-│   └── style.css            # 自然史典藏館樣式表（純 CSS）
-├── js/
-│   ├── data.js              # 26 種恐龍物種資料庫與時代/洲別資料（純 JS）
-│   └── app.js               # SPA 路由、篩選檢索、時間軸、世界圖譜與體型比對邏輯（純 JS）
-└── images/                  # 依分類演化支整理的恐龍圖片資料夾
-    ├── hero/                # 首頁展覽廳主視覺圖版
-    ├── theropods/           # 獸腳亞目（暴龍、棘龍、伶盜龍、羽王龍、冰脊龍等）
-    ├── sauropods/           # 蜥腳下目（腕龍、梁龍、阿根廷龍、馬門溪龍、雷龍）
-    ├── ceratopsians/        # 角龍與腫頭類（三角龍、戟龍、原角龍、腫頭龍）
-    ├── thyreophorans/       # 裝甲亞目（劍龍、甲龍）
-    └── ornithopods/         # 鳥腳亞目（副櫛龍、禽龍、埃德蒙頓龍、木他布拉龍）
-```
+- **三大生態分區**：清楚區分 **肉食性恐龍（Khủng long ăn thịt / Carnivores）**、**植食性恐龍（Khủng long ăn cỏ / Herbivores）** 與 **水棲與海生類（Sinh vật dưới nước / Aquatic）** 共 31 種中生代代表物種。
+- **雙圖版檢視**：每種生物皆收錄 **生前復原圖（`images/living/`）** 與 **化石骨骼標本圖（`images/theropods/`、`sauropods/`、`ceratopsians/`、`thyreophorans/`、`ornithopods/`、`aquatic/`）**，可一鍵切換對照。
+- **互動娛樂功能（恐龍餵食樂園）**：支援滑鼠拖曳投餵或點擊史前食物，附帶進食動畫、音效開關、撫摸互動、飽足進度與食性知識回饋。
+- **地質時間軸、全球產地圖譜、體型比例比對室**：完整呈現全球七大洲化石分佈與 1.75 公尺人類比例尺對照。
 
-## GitHub Pages 部署步驟（Deploy from a branch）
+## GitHub Pages 部署方式（Deploy from a branch）
 
-1. 將整個專案檔案推送（Push）至您的 GitHub 儲存庫（例如 `main` 分支）。
-2. 前往 GitHub 儲存庫頁面的 **Settings** → 左側選單 **Pages**。
-3. 在 **Build and deployment** 區段：
-   - **Source** 選擇 **Deploy from a branch**。
-   - **Branch** 選擇您推送程式碼的分支（例如 `main`）與資料夾 **`/ (root)`**，點擊 **Save**。
-4. 等待約 1–2 分鐘後，即可透過 GitHub Pages 提供的網址瀏覽完整靜態網站。所有 CSS、JavaScript 與 `images/` 圖片路徑皆使用相對路徑（`./`），無需任何額外編譯步驟。
+1. 將專案推送（Push）至您的 GitHub 儲存庫分支（例如 `main`）。
+2. 前往儲存庫 **Settings → Pages → Build and deployment**。
+3. **Source** 選擇 **Deploy from a branch**，分支選擇 `main` 與目錄 **`/ (root)`**，點擊 **Save** 即可直接上線。

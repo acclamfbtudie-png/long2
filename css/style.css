@@ -613,7 +613,18 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   transition: transform 320ms var(--ease-museum);
+}
+
+.card-image-wrap.is-framed-contain {
+  background: radial-gradient(circle at center, #ffffff 0%, #f1ece1 100%);
+  padding: 14px;
+}
+
+.card-image-wrap.is-framed-contain img {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(28, 25, 23, 0.12));
 }
 
 .specimen-card:hover .card-image-wrap img {
@@ -812,9 +823,16 @@ a {
   width: 64px;
   height: 48px;
   object-fit: cover;
+  object-position: center;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-limestone);
+}
+
+.is-thumb-contain {
+  object-fit: contain !important;
+  padding: 3px;
+  background: radial-gradient(circle at center, #ffffff 0%, #f1ece1 100%) !important;
 }
 
 .table-species-link {
@@ -1298,10 +1316,535 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+}
+
+.modal-plate-frame.is-framed-contain {
+  background: radial-gradient(circle at center, #ffffff 0%, #f1ece1 100%);
+  padding: 18px;
+}
+
+.modal-plate-frame.is-framed-contain img {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(28, 25, 23, 0.14));
 }
 
 .modal-plate-frame.is-fallback img {
   display: none;
+}
+
+.modal-plate-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ==========================================================================
+   Utility Language & Ecological Subbar + Catalog Header Toggles
+   ========================================================================== */
+.utility-subbar {
+  background-color: var(--bg-limestone);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.utility-subbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.utility-label {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.lang-btn {
+  padding: 4px 10px;
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-museum), color 150ms var(--ease-museum);
+}
+
+.lang-btn:hover {
+  color: var(--ink-primary);
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.lang-btn.is-active {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.quick-habitat-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8125rem;
+}
+
+.catalog-header-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.habitat-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* ==========================================================================
+   View 2: Interactive Dinosaur Feeding Sanctuary
+   ========================================================================== */
+.feeding-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 72px;
+}
+
+.feeding-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.feeding-select-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.feeding-stage-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  padding: 28px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.feeding-habitat-viewport {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--border-strong);
+  overflow: hidden;
+  background: linear-gradient(180deg, #f3ecde 0%, #e5dcc9 62%, #d4c8b1 100%);
+  transition: border-color 180ms var(--ease-museum), transform 180ms var(--ease-museum);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feeding-habitat-viewport.is-aquatic {
+  background: linear-gradient(180deg, #cde5ec 0%, #99c6d6 62%, #6da4b8 100%);
+}
+
+.feeding-habitat-viewport.is-herbivore {
+  background: linear-gradient(180deg, #edf3e5 0%, #d4e3c5 62%, #b9cf9f 100%);
+}
+
+.feeding-habitat-viewport.is-dragover {
+  border-color: var(--accent-terracotta);
+  border-style: solid;
+  transform: scale(1.01);
+}
+
+.feeding-character-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+}
+
+.dino-body-bob {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dino-idle-bob 3.2s ease-in-out infinite;
+}
+
+.dino-tail-wag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: dino-tail-sway 2.8s ease-in-out infinite;
+}
+
+.dino-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: dino-eye-blink-anim 4.5s infinite;
+}
+
+.dino-head-group {
+  transform-box: fill-box;
+  transform-origin: 25% 70%;
+  transition: transform 200ms var(--ease-museum);
+}
+
+.dino-jaw-group {
+  transform-box: fill-box;
+  transform-origin: 12% 18%;
+  transition: transform 180ms var(--ease-museum);
+}
+
+.dino-eye-excited {
+  display: none;
+}
+
+/* Mouth opens wide when dragging/hovering food or feeding */
+.feeding-habitat-viewport.is-mouth-open .dino-jaw-group,
+.feeding-habitat-viewport.is-dragover .dino-jaw-group {
+  transform: rotate(28deg);
+}
+
+.feeding-habitat-viewport.is-mouth-open .dino-head-group,
+.feeding-habitat-viewport.is-dragover .dino-head-group {
+  transform: rotate(-6deg) translateY(-3px);
+}
+
+.feeding-habitat-viewport.is-mouth-open .dino-eye-idle,
+.feeding-habitat-viewport.is-dragover .dino-eye-idle {
+  display: none;
+}
+
+.feeding-habitat-viewport.is-mouth-open .dino-eye-excited,
+.feeding-habitat-viewport.is-dragover .dino-eye-excited {
+  display: inline;
+}
+
+/* Eating chomp cycle */
+.feeding-habitat-viewport.is-eating .dino-jaw-group {
+  animation: dino-jaw-chomp 480ms ease-in-out 2;
+}
+
+.feeding-habitat-viewport.is-eating .dino-head-group {
+  animation: dino-head-nod 480ms ease-in-out 2;
+}
+
+/* Refusing head shake */
+.feeding-habitat-viewport.is-refusing .dino-head-group {
+  animation: dino-head-shake 420ms ease-in-out;
+}
+
+/* Happy pet bounce */
+.feeding-habitat-viewport.is-petted .dino-body-bob {
+  animation: dino-pet-bounce 450ms var(--ease-museum) 2;
+}
+
+.feeding-habitat-viewport.is-petted .dino-tail-wag,
+.feeding-habitat-viewport.is-eating .dino-tail-wag {
+  animation: dino-tail-sway 0.45s ease-in-out infinite;
+}
+
+@keyframes dino-idle-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes dino-tail-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes dino-eye-blink-anim {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes dino-jaw-chomp {
+  0% { transform: rotate(30deg); }
+  45% { transform: rotate(0deg); }
+  75% { transform: rotate(22deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes dino-head-nod {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(6deg); }
+}
+
+@keyframes dino-head-shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-10px) rotate(-6deg); }
+  50% { transform: translateX(10px) rotate(6deg); }
+  75% { transform: translateX(-6px) rotate(-4deg); }
+}
+
+@keyframes dino-pet-bounce {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.03) translateY(-8px); }
+}
+
+.flying-food-burst {
+  position: absolute;
+  right: 18%;
+  top: 44%;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  animation: food-fly-to-mouth 520ms var(--ease-museum) forwards;
+}
+
+@keyframes food-fly-to-mouth {
+  0% {
+    opacity: 1;
+    transform: translate(90px, 70px) scale(1.15) rotate(12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-18px, -18px) scale(0.95) rotate(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-38px, -4px) scale(0.35) rotate(-18deg);
+  }
+}
+
+.feeding-reaction-chip {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.08);
+}
+
+.feeding-ref-photo {
+  position: absolute;
+  right: 12px;
+  bottom: 44px;
+  width: 96px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  border: 2px solid #ffffff;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.22);
+}
+
+.feeding-drop-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 14px;
+  background: linear-gradient(to top, rgba(28, 25, 23, 0.78), rgba(28, 25, 23, 0));
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+
+.feeding-float-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(251, 249, 245, 0.94);
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid var(--border-hairline);
+}
+
+.feeding-status-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.feeding-dino-heading {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.feeding-dino-meta {
+  margin: 0 0 14px;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.meter-block {
+  padding: 14px 16px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.meter-track {
+  height: 14px;
+  background-color: var(--bg-limestone);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.meter-fill {
+  height: 100%;
+  background-color: var(--accent-forest);
+  transition: width 260ms var(--ease-museum);
+}
+
+.feeding-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.feeding-stat-box {
+  padding: 12px 14px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.feeding-stat-label {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.feeding-stat-val {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.feeding-speech-box {
+  padding: 14px 16px;
+  background-color: var(--bg-limestone);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--ink-primary);
+  min-height: 76px;
+}
+
+.feeding-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.feeding-tray-panel {
+  padding: 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.feeding-tray-title {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.feeding-food-tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.food-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  min-height: 68px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  text-align: left;
+  transition: transform 150ms var(--ease-museum), border-color 150ms var(--ease-museum), background-color 150ms var(--ease-museum);
+}
+
+.food-item-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-terracotta);
+  background-color: var(--bg-surface);
+}
+
+.food-item-btn:active {
+  cursor: grabbing;
+}
+
+.food-svg-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.food-item-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--ink-primary);
+  margin-bottom: 2px;
+}
+
+.food-item-desc {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
 }
 
 .modal-species-title {
@@ -1476,13 +2019,15 @@ a {
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1024px) {
-  .hero-grid {
+  .hero-grid,
+  .feeding-stage-card {
     grid-template-columns: 1fr;
     gap: 28px;
   }
 
   .species-grid,
-  .timeline-entries-grid {
+  .timeline-entries-grid,
+  .feeding-food-tray {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1533,7 +2078,8 @@ a {
   .compare-slot-controls,
   .modal-essay-grid,
   .related-list,
-  .select-controls-row {
+  .select-controls-row,
+  .feeding-food-tray {
     grid-template-columns: 1fr;
   }
 
